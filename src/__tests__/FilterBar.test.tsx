@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, type Mock } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FilterBar } from "../components/FilterBar";
@@ -25,7 +25,7 @@ const defaultFilters: Filters = {
 };
 
 describe("FilterBar", () => {
-  let onFilterChange: ReturnType<typeof vi.fn>;
+  let onFilterChange: Mock<(updates: Partial<Filters>) => void>;
 
   beforeEach(() => {
     onFilterChange = vi.fn();
