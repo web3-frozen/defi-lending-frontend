@@ -45,6 +45,10 @@ export function usePools() {
   }, [filters]);
 
   useEffect(() => {
+    // loadPools flips the loading/refreshing flags before awaiting the network
+    // request, which react-hooks/set-state-in-effect flags. The request is the
+    // effect's whole purpose, so the synchronous status update is intentional.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     loadPools();
   }, [loadPools]);
 
