@@ -255,6 +255,7 @@ function toMarkdown(pools: Pool[], filters?: Filters): string {
 
   pools.forEach((pool, index) => {
     const protocol = escapeCell(pool.protocolName ?? pool.project);
+    const asset = escapeCell(pool.assetLabel ?? pool.symbol);
     const poolUrl = `https://defillama.com/yields/pool/${encodeURIComponent(pool.id)}`;
     const protocolCell = [
       `[${protocol}](${poolUrl})`,
@@ -273,7 +274,7 @@ function toMarkdown(pools: Pool[], filters?: Filters): string {
         : formatPct(pool.apyBorrow);
 
     lines.push(
-      `| ${index + 1} | ${protocolCell} | ${escapeCell(pool.symbol)} | ${escapeCell(chainLabel(pool.chain))} | ${formatUSD(pool.tvl)} | ${rateValue(pool.apyBase)} | ${rateValue(pool.apyReward)} | ${formatPct(pool.apy)} | ${rateValue(pool.apyMean30d ?? null)} | ${rateValue(pool.apyBaseBorrow)} | ${rateValue(pool.apyRewardBorrow)} | ${borrowTotal} | ${pool.ltv > 0 ? formatPct(pool.ltv * 100) : "\u2014"} | ${escapeCell(pool.market ?? "")} | ${pool.kind ?? "lending"} | ${escapeCell(campaign)} |`
+      `| ${index + 1} | ${protocolCell} | ${asset} | ${escapeCell(chainLabel(pool.chain))} | ${formatUSD(pool.tvl)} | ${rateValue(pool.apyBase)} | ${rateValue(pool.apyReward)} | ${formatPct(pool.apy)} | ${rateValue(pool.apyMean30d ?? null)} | ${rateValue(pool.apyBaseBorrow)} | ${rateValue(pool.apyRewardBorrow)} | ${borrowTotal} | ${pool.ltv > 0 ? formatPct(pool.ltv * 100) : "\u2014"} | ${escapeCell(pool.market ?? "")} | ${pool.kind ?? "lending"} | ${escapeCell(campaign)} |`
     );
   });
 
@@ -372,7 +373,7 @@ export function PoolTable({
                 <td className="rank">{idx + 1}</td>
                 <ProtocolCell pool={pool} />
                 <td className="symbol">
-                  {pool.symbol}
+                  {pool.assetLabel ?? pool.symbol}
                   {pool.stablecoin && <span className="stable-mark">Stable</span>}
                   {pool.kind === "vault" && <span className="vault-mark">Vault</span>}
                 </td>

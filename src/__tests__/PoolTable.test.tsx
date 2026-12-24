@@ -160,6 +160,28 @@ describe("PoolTable", () => {
     expect(screen.getByText("Solana")).toBeInTheDocument();
   });
 
+  it("shows a display asset label when subscription mints a receipt token", () => {
+    const pool: Pool = {
+      ...mockPools[0],
+      id: "usdd-strategy",
+      project: "usdd",
+      protocolName: "USDD",
+      symbol: "USDT",
+      assetLabel: "USDT → sUSDD",
+      market: "USDD Strategy",
+      kind: "vault",
+      apyBase: 4,
+      apyReward: null,
+      apy: 4,
+      apyBaseBorrow: null,
+      apyRewardBorrow: null,
+      apyBorrow: 0,
+      ltv: 0,
+    };
+    render(<PoolTable pools={[pool]} sortBy="tvl" order="desc" onToggleSort={vi.fn()} />);
+    expect(screen.getByText("USDT → sUSDD")).toBeInTheDocument();
+  });
+
   it("marks vaults and Binance Wallet campaigns", () => {
     const vault: Pool = {
       ...mockPools[0],
