@@ -82,7 +82,7 @@ export default function App() {
 
       <footer>
         <p>
-          Rates from <a href="https://defillama.com/yields">DeFiLlama</a>. Refreshed every 5 minutes.
+          Rates and vaults from <a href="https://defillama.com/yields">DeFiLlama</a>. Refreshed every 5 minutes.
         </p>
       </footer>
     </div>
