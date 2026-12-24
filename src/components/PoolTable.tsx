@@ -58,18 +58,25 @@ function RateCell({
   total,
   kind,
   average,
+  noBorrow = false,
 }: {
   base: number | null;
   reward: number | null;
   total: number;
   kind: "supply" | "borrow";
   average?: number | null;
+  noBorrow?: boolean;
 }) {
   const averageNote =
     average == null ? null : <span className="rate-note">30D avg {formatPct(average)}</span>;
   const known = base != null || reward != null;
   if (!known) {
-    const label = kind === "borrow" ? "Borrow rate not reported" : `${formatPct(total)}, breakdown not reported`;
+    const label =
+      kind === "borrow"
+        ? noBorrow
+          ? "No borrow market for this vault"
+          : "Borrow rate not reported"
+        : `${formatPct(total)}, breakdown not reported`;
     return (
       <td className="number rate" aria-label={label}>
         {kind === "borrow" ? (
@@ -109,6 +116,57 @@ function RateCell({
   );
 }
 
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+];
+
+function formatCampaignDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "";
+  return `${MONTHS[date.getUTCMonth()]} ${date.getUTCDate()}, ${date.getUTCFullYear()}`;
+}
+
+function CampaignNote({ pool }: { pool: Pool }) {
+  if (!pool.campaign) return null;
+  const { campaign } = pool;
+  const ends = formatCampaignDate(campaign.endsAt);
+  const reward = campaign.reward ?? campaign.name;
+  const title = [
+    `${campaign.provider}: ${campaign.name}`,
+    reward,
+    campaign.minimum ? `Minimum ${campaign.minimum}` : "",
+    ends ? `Ends ${ends} UTC` : "",
+    "Limited-time rewards are paid separately and are not included in the base APY.",
+  ]
+    .filter(Boolean)
+    .join(" · ");
+
+  return (
+    <a
+      className="campaign-note"
+      href={campaign.url}
+      target="_blank"
+      rel="noreferrer"
+      title={title}
+      aria-label={`${campaign.provider} ${campaign.name} campaign: ${reward}, ends ${ends}`}
+    >
+      <span className="campaign-badge">{campaign.provider}</span> {reward}
+      {ends ? ` · ends ${ends}` : ""}
+    </a>
+  );
+}
+
 function ProtocolCell({ pool }: { pool: Pool }) {
   const name = pool.protocolName ?? pool.project;
   const poolUrl = `https://defillama.com/yields/pool/${encodeURIComponent(pool.id)}`;
@@ -123,6 +181,8 @@ function ProtocolCell({ pool }: { pool: Pool }) {
       >
         {name}
       </a>
+      {pool.market && <span className="market-note">{pool.market}</span>}
+      <CampaignNote pool={pool} />
       {(pool.protocolUrl || pool.protocolTwitter || pool.protocolGithub) && (
         <span className="protocol-links">
           {pool.protocolUrl && (
@@ -175,6 +235,7 @@ function filterSummary(filters?: Filters): string {
   if (filters.chain) parts.push(`chain=${filters.chain}`);
   if (filters.symbols.length > 0) parts.push(`assets=${filters.symbols.join(", ")}`);
   if (filters.assetClass) parts.push(`stablecoins=${filters.assetClass}`);
+  if (filters.kind) parts.push(`product=${filters.kind}`);
   if (filters.minTvl > 0) parts.push(`minTVL=${formatUSD(filters.minTvl)}`);
   parts.push(`sort=${filters.sortBy} ${filters.order}`);
   parts.push(`rows=${filters.limit}`);
@@ -188,8 +249,8 @@ function toMarkdown(pools: Pool[], filters?: Filters): string {
     `Filters: ${filterSummary(filters) || "none"}`,
     `Rows: ${pools.length}`,
     "",
-    "| # | Protocol | Asset | Chain | TVL | Supply base | Supply reward | Supply total | 30D avg APY | Borrow interest | Borrow reward | Borrow total | LTV |",
-    "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
+    "| # | Protocol | Asset | Chain | TVL | Supply base | Supply reward | Supply total | 30D avg APY | Borrow interest | Borrow reward | Borrow total | LTV | Market | Type | Campaign |",
+    "| ---: | --- | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | --- |",
   ];
 
   pools.forEach((pool, index) => {
@@ -203,9 +264,16 @@ function toMarkdown(pools: Pool[], filters?: Filters): string {
     ]
       .filter(Boolean)
       .join(" ");
+    const campaign = pool.campaign
+      ? `${pool.campaign.provider} ${pool.campaign.name}${pool.campaign.reward ? `; ${pool.campaign.reward}` : ""}; ends ${formatCampaignDate(pool.campaign.endsAt)} (${pool.campaign.url})`
+      : "";
+    const borrowTotal =
+      pool.apyBaseBorrow == null && pool.apyRewardBorrow == null
+        ? "\u2014"
+        : formatPct(pool.apyBorrow);
 
     lines.push(
-      `| ${index + 1} | ${protocolCell} | ${escapeCell(pool.symbol)} | ${escapeCell(chainLabel(pool.chain))} | ${formatUSD(pool.tvl)} | ${rateValue(pool.apyBase)} | ${rateValue(pool.apyReward)} | ${formatPct(pool.apy)} | ${rateValue(pool.apyMean30d ?? null)} | ${rateValue(pool.apyBaseBorrow)} | ${rateValue(pool.apyRewardBorrow)} | ${formatPct(pool.apyBorrow)} | ${pool.ltv > 0 ? formatPct(pool.ltv * 100) : "\u2014"} |`
+      `| ${index + 1} | ${protocolCell} | ${escapeCell(pool.symbol)} | ${escapeCell(chainLabel(pool.chain))} | ${formatUSD(pool.tvl)} | ${rateValue(pool.apyBase)} | ${rateValue(pool.apyReward)} | ${formatPct(pool.apy)} | ${rateValue(pool.apyMean30d ?? null)} | ${rateValue(pool.apyBaseBorrow)} | ${rateValue(pool.apyRewardBorrow)} | ${borrowTotal} | ${pool.ltv > 0 ? formatPct(pool.ltv * 100) : "\u2014"} | ${escapeCell(pool.market ?? "")} | ${pool.kind ?? "lending"} | ${escapeCell(campaign)} |`
     );
   });
 
@@ -306,6 +374,7 @@ export function PoolTable({
                 <td className="symbol">
                   {pool.symbol}
                   {pool.stablecoin && <span className="stable-mark">Stable</span>}
+                  {pool.kind === "vault" && <span className="vault-mark">Vault</span>}
                 </td>
                 <td>{chainLabel(pool.chain)}</td>
                 <td className="number">{formatUSD(pool.tvl)}</td>
@@ -316,7 +385,13 @@ export function PoolTable({
                   kind="supply"
                   average={pool.apyMean30d}
                 />
-                <RateCell base={pool.apyBaseBorrow} reward={pool.apyRewardBorrow} total={pool.apyBorrow} kind="borrow" />
+                <RateCell
+                  base={pool.apyBaseBorrow}
+                  reward={pool.apyRewardBorrow}
+                  total={pool.apyBorrow}
+                  kind="borrow"
+                  noBorrow={pool.kind === "vault"}
+                />
                 <td className="number">{pool.ltv > 0 ? formatPct(pool.ltv * 100) : "\u2014"}</td>
               </tr>
             ))}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { AssetClass, Filters, ChainInfo, SymbolInfo } from "../types";
+import type { AssetClass, Filters, ChainInfo, ProductFilter, SymbolInfo } from "../types";
 import { chainLabel } from "../lib/format";
 
 interface FilterBarProps {
@@ -56,6 +56,7 @@ export function FilterBar({ filters, chains, symbols, onFilterChange }: FilterBa
     filters.symbols.length > 0 ||
     symbolDraft !== "" ||
     filters.assetClass !== "" ||
+    filters.kind !== "" ||
     filters.minTvl > 0;
 
   return (
@@ -73,6 +74,20 @@ export function FilterBar({ filters, chains, symbols, onFilterChange }: FilterBa
               {chainLabel(c.name)} ({c.poolCount})
             </option>
           ))}
+        </select>
+      </div>
+
+      <div className="filter-group">
+        <label htmlFor="product-select">Product</label>
+        <select
+          id="product-select"
+          value={filters.kind}
+          onChange={(e) => onFilterChange({ kind: e.target.value as ProductFilter })}
+        >
+          <option value="">All products</option>
+          <option value="lending">Lending markets</option>
+          <option value="vault">Vaults</option>
+          <option value="campaign">Binance Wallet campaigns</option>
         </select>
       </div>
 
@@ -190,6 +205,7 @@ export function FilterBar({ filters, chains, symbols, onFilterChange }: FilterBa
             chain: "",
             symbols: [],
             assetClass: "",
+            kind: "",
             minTvl: 0,
           });
         }}

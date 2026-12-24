@@ -389,7 +389,9 @@ body {
 
 .col-hint,
 .rate-note,
-.stable-mark {
+.stable-mark,
+.vault-mark,
+.market-note {
   font-size: 0.75rem;
   font-weight: 400;
   color: var(--muted);
@@ -410,13 +412,49 @@ body {
   margin-top: 0.15rem;
 }
 
-.stable-mark {
+.stable-mark,
+.vault-mark {
   display: inline-block;
   margin-inline-start: 0.4rem;
   padding: 0.05rem 0.35rem;
   border: 1px solid var(--control-border);
   border-radius: 4px;
   text-box: trim-both cap alphabetic;
+}
+
+.vault-mark {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.market-note {
+  display: block;
+  margin-top: 0.15rem;
+}
+
+.campaign-note {
+  display: block;
+  margin-top: 0.3rem;
+  color: var(--accent);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.35;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.campaign-note:hover {
+  text-decoration: underline;
+}
+
+.campaign-badge {
+  display: inline-block;
+  padding: 0.02rem 0.3rem;
+  border-radius: 3px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.6875rem;
+  font-weight: 600;
 }
 
 .project {

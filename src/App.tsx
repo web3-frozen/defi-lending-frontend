@@ -19,19 +19,24 @@ export default function App() {
     filters.chain !== "" ||
     filters.symbols.length > 0 ||
     filters.assetClass !== "" ||
+    filters.kind !== "" ||
     filters.minTvl > 0;
 
   return (
     <div className="app">
       <header className="masthead">
         <h1>DeFi lending aggregator</h1>
-        <p className="subtitle">Compare supply and borrow across EVM and every other chain.</p>
+        <p className="subtitle">
+          Compare lending markets, vaults, and wallet campaigns across every chain.
+        </p>
       </header>
 
       <main>
         <FilterBar filters={filters} chains={chains} symbols={symbols} onFilterChange={updateFilters} />
         <p className="rate-legend">
-          Totals include rewards. Supply adds them. Borrow subtracts them. Sorting uses the total.
+          Totals include DeFiLlama rewards. Supply adds them. Borrow subtracts them. Sorting uses
+          the total. Vaults are supply-only; Binance Wallet campaign rows show the base APY and
+          list limited-time rewards separately.
         </p>
         {refreshing && (
           <p className="status" role="status">
@@ -67,6 +72,7 @@ export default function App() {
                 chain: DEFAULT_FILTERS.chain,
                 symbols: DEFAULT_FILTERS.symbols,
                 assetClass: DEFAULT_FILTERS.assetClass,
+                kind: DEFAULT_FILTERS.kind,
                 minTvl: DEFAULT_FILTERS.minTvl,
               })
             }

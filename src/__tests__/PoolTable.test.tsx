@@ -64,6 +64,7 @@ describe("PoolTable", () => {
       chain: "ethereum",
       symbols: ["USDC"],
       assetClass: "",
+      kind: "",
       sortBy: "tvl",
       order: "desc",
       minTvl: 0,
@@ -157,5 +158,69 @@ describe("PoolTable", () => {
     render(<PoolTable pools={mockPools} sortBy="tvl" order="desc" onToggleSort={vi.fn()} />);
     expect(screen.getByText("Ethereum")).toBeInTheDocument();
     expect(screen.getByText("Solana")).toBeInTheDocument();
+  });
+
+  it("marks vaults and Binance Wallet campaigns", () => {
+    const vault: Pool = {
+      ...mockPools[0],
+      id: "vault-1",
+      project: "jupiter-lend",
+      protocolName: "Jupiter Lend",
+      symbol: "USDGO",
+      market: "Earn",
+      kind: "vault",
+      apyBase: 9.65,
+      apyReward: null,
+      apy: 9.65,
+      apyBaseBorrow: null,
+      apyRewardBorrow: null,
+      apyBorrow: 0,
+      ltv: 0,
+      totalBorrowUsd: 0,
+    };
+    const campaign: Pool = {
+      ...vault,
+      id: "campaign-1",
+      project: "r25",
+      protocolName: "R25",
+      chain: "pharos",
+      symbol: "USDC",
+      market: "Axil Pot",
+      apyBase: 8.9,
+      apy: 8.9,
+      tvl: 28_000_000,
+      campaign: {
+        provider: "Binance Wallet",
+        name: "RWA Earn Season",
+        startsAt: "2026-12-23T00:00:00.000Z",
+        endsAt: "2027-01-12T23:59:59.000Z",
+        url: "https://www.binance.com/en/events/rwa-season-defi",
+        reward: "$100K PROS boosted APR",
+        minimum: "100 USDC",
+      },
+    };
+    render(
+      <PoolTable
+        pools={[vault, campaign]}
+        sortBy="tvl"
+        order="desc"
+        onToggleSort={vi.fn()}
+      />
+    );
+
+    expect(screen.getAllByText("Vault")).toHaveLength(2);
+    expect(screen.getByText("Earn")).toBeInTheDocument();
+    expect(screen.getByText("Axil Pot")).toBeInTheDocument();
+    expect(
+      screen.getAllByRole("cell", { name: "No borrow market for this vault" })
+    ).toHaveLength(2);
+    const campaignLink = screen.getByRole("link", {
+      name: "Binance Wallet RWA Earn Season campaign: $100K PROS boosted APR, ends Jan 12, 2027",
+    });
+    expect(campaignLink).toHaveAttribute(
+      "href",
+      "https://www.binance.com/en/events/rwa-season-defi"
+    );
+    expect(screen.getByText(/ends Jan 12, 2027/)).toBeInTheDocument();
   });
 });

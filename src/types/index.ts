@@ -1,3 +1,15 @@
+export type PoolKind = "lending" | "vault";
+
+export interface Campaign {
+  provider: string;
+  name: string;
+  startsAt: string;
+  endsAt: string;
+  url: string;
+  reward?: string;
+  minimum?: string;
+}
+
 export interface Pool {
   id: string;
   chain: string;
@@ -7,6 +19,9 @@ export interface Pool {
   protocolTwitter?: string;
   protocolGithub?: string;
   symbol: string;
+  market?: string;
+  kind?: PoolKind;
+  campaign?: Campaign;
   tvl: number;
   apyBase: number | null;
   apyReward: number | null;
@@ -44,11 +59,13 @@ export interface ProtocolInfo {
 export type SortField = "tvl" | "apy" | "apyMean30d" | "apyBorrow" | "ltv";
 export type SortOrder = "asc" | "desc";
 export type AssetClass = "" | "stable" | "other";
+export type ProductFilter = "" | "lending" | "vault" | "campaign";
 
 export interface Filters {
   chain: string;
   symbols: string[];
   assetClass: AssetClass;
+  kind: ProductFilter;
   sortBy: SortField;
   order: SortOrder;
   minTvl: number;

@@ -4,14 +4,17 @@ Rate table for the [DeFi Lending API](https://github.com/web3-frozen/defi-lendin
 
 The page lists supply and borrow as an equation. Supply is base plus reward. Borrow is interest minus reward, because the reward is paid to the borrower. Sorting uses those totals.
 
+Rows include lending markets, supply-only vaults (for example Jupiter Lend Earn), and active Binance Wallet limited-time campaigns. Vaults have no borrow side. Campaign rows show the DeFiLlama base APY and link to the campaign; limited-time boosted rewards are listed separately and not added to the total.
+
 Filters:
 
 - Chain: every chain returned by `/api/chains`, not a fixed list
+- Product: all products, lending markets, vaults, or Binance Wallet campaigns
 - Asset: ticker search, for example `USDC`
 - Stablecoins: any, only stablecoins, or exclude stablecoins
 - Min TVL and row count
 
-Asset and stablecoin filters are sent to the API before the row limit.
+Asset, stablecoin, and product filters are sent to the API before the row limit.
 
 ## CI and deploy
 

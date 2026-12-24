@@ -18,6 +18,7 @@ const defaultFilters: Filters = {
   chain: "",
   symbols: [],
   assetClass: "",
+  kind: "",
   sortBy: "tvl",
   order: "desc",
   minTvl: 0,
@@ -49,6 +50,12 @@ describe("FilterBar", () => {
     render(<FilterBar filters={defaultFilters} chains={mockChains} symbols={[]} onFilterChange={onFilterChange} />);
     expect(screen.getByText("Any size")).toBeInTheDocument();
     expect(screen.getByText("> $1M")).toBeInTheDocument();
+  });
+
+  it("filters by product type", async () => {
+    render(<FilterBar filters={defaultFilters} chains={mockChains} symbols={[]} onFilterChange={onFilterChange} />);
+    await userEvent.selectOptions(screen.getByLabelText("Product"), "campaign");
+    expect(onFilterChange).toHaveBeenCalledWith({ kind: "campaign" });
   });
 
   it("filters to stablecoins", async () => {

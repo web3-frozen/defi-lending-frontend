@@ -6,6 +6,7 @@ export const DEFAULT_FILTERS: Filters = {
   chain: "",
   symbols: [],
   assetClass: "",
+  kind: "",
   sortBy: "tvl",
   order: "desc",
   minTvl: 0,

@@ -9,6 +9,8 @@ export async function fetchPools(filters: Filters): Promise<PoolsResponse> {
   if (symbols.length > 0) params.set("symbols", symbols.join(","));
   if (filters.assetClass === "stable") params.set("stablecoin", "true");
   if (filters.assetClass === "other") params.set("stablecoin", "false");
+  if (filters.kind === "campaign") params.set("campaign", "true");
+  else if (filters.kind) params.set("kind", filters.kind);
   params.set("sort", filters.sortBy);
   params.set("order", filters.order);
   params.set("limit", String(filters.limit));
